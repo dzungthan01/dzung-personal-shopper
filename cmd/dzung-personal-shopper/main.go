@@ -4,6 +4,7 @@
 //	dzung-personal-shopper start   MCP server over stdio; runs only while a client runs it
 //	dzung-personal-shopper start --http :8080   the same tools over Streamable HTTP
 //	dzung-personal-shopper watch   long-lived poller
+//	dzung-personal-shopper dashboard   local web UI over the MCP tools
 //	dzung-personal-shopper stats   counts, and how the watcher has been doing
 //	dzung-personal-shopper doctor  health checks; exits 1 if any fails
 package main
@@ -61,6 +62,8 @@ func run(args []string, output io.Writer) error {
 		return runStart(args[1:], logger)
 	case "watch":
 		return runWatch(args[1:], logger)
+	case "dashboard":
+		return runDashboard(args[1:], logger)
 	case "migrate":
 		return runMigrate(args[1:])
 	case "stats":
@@ -85,6 +88,7 @@ func usage() {
 usage:
   dzung-personal-shopper start     run the MCP server over stdio (--http :8080 for Streamable HTTP)
   dzung-personal-shopper watch     poll tracked items and send alerts
+  dzung-personal-shopper dashboard serve a local web dashboard over the MCP tools (--demo for sample data)
   dzung-personal-shopper migrate   create the database and apply migrations
   dzung-personal-shopper stats     print counts and watcher run history
   dzung-personal-shopper doctor    check the database, schema and watcher

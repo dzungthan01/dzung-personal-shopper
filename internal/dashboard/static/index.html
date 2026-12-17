@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Shopper · MCP Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">PS</div>
+      <div>
+        <h1>Personal Shopper</h1>
+        <p>Wishlist dashboard · powered by the MCP tools</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="wishlist">Wishlist <span class="count" id="count-items"></span></button>
+      <button data-tab="alerts">Alerts <span class="count alert" id="count-alerts"></span></button>
+      <button data-tab="add">Add item</button>
+      <button data-tab="tools">MCP tools</button>
+      <button data-tab="log">Call log <span class="count" id="count-log"></span></button>
+    </nav>
+    <div class="meta">
+      <span class="badge demo" id="demo-badge" hidden title="A throwaway database seeded with sample data">Demo data</span>
+      <button class="ghost" id="refresh" title="Reload everything through the MCP tools">↻ Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="tab-panel active" id="tab-overview"><div class="loading">Loading your wishlist through the MCP tools…</div></section>
+    <section class="tab-panel" id="tab-wishlist"></section>
+    <section class="tab-panel" id="tab-alerts"></section>
+    <section class="tab-panel" id="tab-add"></section>
+    <section class="tab-panel" id="tab-tools"></section>
+    <section class="tab-panel" id="tab-log"></section>
+  </main>
+
+  <footer class="footer">
+    <span id="footer-db"></span>
+    <span id="footer-version"></span>
+  </footer>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="ghost icon" id="modal-close" aria-label="Close">✕</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
