@@ -178,6 +178,45 @@ Within one process, concurrent HTTP requests queue on the store's single SQLite 
 are safe. Across processes only SQLite's 5s busy timeout stands between writers, and an interactive
 server is not where a "database is locked" error should surface.
 
+### Dashboard
+
+`dashboard` serves a local web page over the same nine tools: a wishlist with prices, sale and
+stock badges and price-history charts, an alerts inbox, an add-item form, a catalogue of every
+tool with its live schema and a "Try it" playground, and a log of every call the page made.
+
+![Clicking through the dashboard in --demo mode](docs/dashboard-demo.gif)
+
+```bash
+dzung-personal-shopper dashboard            # your wishlist, at http://127.0.0.1:8765
+dzung-personal-shopper dashboard --demo     # a seeded throwaway database instead
+```
+
+The page never touches the database directly. Each panel calls `POST /api/tools/{name}`, which the
+process forwards to the MCP server over an in-memory client session, so what you see is exactly
+what Claude gets back. The stats card is the one exception: it is the `stats` report.
+
+It can change the wishlist (add, check, record a price, archive, mark alerts read), so it has
+guard rails instead of a login. It only listens on loopback (`--addr` refuses anything else),
+answers only requests addressed to `localhost`, `127.0.0.1` or `::1`, which defeats DNS
+rebinding, and refuses cross-origin writes. Archiving asks for confirmation. `Check now`, `Inspect
+URL` and `Add to wishlist` contact the store over the network, exactly as the tools do for Claude.
+
+`--demo` seeds a database in a fresh temporary directory, deleted on exit, with nine items, three
+months of price history, alerts in every state and two weeks of watcher runs. Demo items answer
+`check_item` from a synthetic source that nudges price and stock without any network request;
+anything you add in demo mode is fetched for real. `--demo` and `--db` cannot be combined.
+
+The same caution as above applies: a dashboard and a stdio server writing to one database at the
+same time rely on SQLite's 5s busy timeout.
+
+| Overview | Wishlist |
+| --- | --- |
+| ![Overview: totals, sales, stock, where each price sits and the latest alerts](docs/dashboard-overview.png) | ![Wishlist cards with sale and stock badges and price sparklines](docs/dashboard-wishlist.png) |
+| **Price history** | **MCP tools** |
+| ![Price history for one item: step chart and every reading](docs/dashboard-price-history.png) | ![The nine MCP tools with their live input and output schemas](docs/dashboard-mcp-tools.png) |
+
+The screenshots and the recording use `--demo` data.
+
 ### Operating it
 
 The watcher runs unattended, so it records every pass in a `watcher_runs` table: when it started
@@ -317,7 +356,7 @@ flowchart TB
 ```
 
 ```
-cmd/dzung-personal-shopper/   subcommands: start · watch · migrate · stats · doctor · version
+cmd/dzung-personal-shopper/   subcommands: start · watch · dashboard · migrate · stats · doctor · version
 internal/
   detect/     platform detection via /meta.json
   model/      shared types: Item, Observation, Snapshot, Variant, Brand
@@ -330,6 +369,7 @@ internal/
     manual/   marker source; never performs I/O
   mcpserver/  MCP translation layer
   httpserver/ Streamable HTTP transport: bearer auth, /healthz, request logging
+  dashboard/  local web UI over the MCP tools, and the --demo seed
 ```
 
 `cmd/` is convention. `internal/` is enforced by the compiler: nothing outside this module can
